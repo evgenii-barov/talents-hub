@@ -21,9 +21,13 @@ def test_signup_verification_and_password_reset(client: Client) -> None:
             "email": "new@example.com",
             "password": "Correct-horse-battery-9",
             "password_confirmation": "Correct-horse-battery-9",
+            "terms_accepted": True,
+            "personal_data_consent": True,
+            "age_confirmed": True,
         },
         content_type="application/json",
     )
+    assert signup.status_code == 201
     user = User.objects.get(email="new@example.com")
     token = default_token_generator.make_token(user)
     uid = urlsafe_base64_encode(force_bytes(user.pk))
@@ -51,7 +55,6 @@ def test_signup_verification_and_password_reset(client: Client) -> None:
     )
 
     user.refresh_from_db()
-    assert signup.status_code == 201
     assert len(mail.outbox) == 2
     assert user.is_active is True
     assert verified.json()["authenticated"] is True
